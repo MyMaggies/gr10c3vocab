@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vocabulary Learning Games</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .overall-score {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .overall-score-container {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .overall-score-value {
+            font-size: 3rem;
+            font-weight: bold;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .overall-score-label {
+            font-size: 1.1rem;
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            opacity: 0.9;
+        }
+
+        .overall-progress {
+            margin-top: 15px;
+        }
+
+        .overall-progress .progress-bar {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .overall-progress .progress-fill {
+            background: linear-gradient(90deg, #ffd700, #ffed4e);
+        }
+
+        .overall-progress-text {
+            text-align: center;
+            color: white;
+            font-weight: 600;
+            margin-top: 8px;
+            font-size: 1rem;
+        }
+
+        .game-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .game-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+        }
+
+        .game-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        .game-card.active {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #f8f9ff 0%, #e8ebff 100%);
+        }
+
+        .game-card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .game-area {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            min-height: 500px;
+            display: none;
+        }
+
+        .game-area.active {
+            display: block;
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .score-board {
+            display: flex;
+            gap: 30px;
+        }
+
+        .score-item {
+            text-align: center;
+        }
+
+        .score-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .score-label {
+            font-size: 0.9rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .question-container {
+            margin-bottom: 30px;
+        }
+
+        .question {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .options {
+            display: grid;
+            gap: 15px;
+        }
+
+        .option {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+        }
+
+        .option:hover {
+            background: #e9ecef;
+            border-color: #667eea;
+        }
+
+        .option.correct {
+            background: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+            font-weight: bold;
+            animation: correctPulse 0.6s ease;
+        }
+
+        .option.incorrect {
+            background: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+            animation: shake 0.6s ease;
+        }
+
+        @keyframes correctPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .feedback {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .feedback.correct {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #28a745;
+        }
+
+        .feedback.incorrect {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #dc3545;
+        }
+
+        .next-btn, .retry-btn, .check-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-right: 15px;
+        }
+
+        .next-btn:hover, .retry-btn:hover, .check-btn:hover {
+            background: #5a6fd8;
+            transform: translateY(-2px);
+        }
+
+        .retry-btn {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .retry-btn:hover {
+            background: #e0a800;
+        }
+
+        .check-btn {
+            background: #28a745;
+        }
+
+        .check-btn:hover {
+            background: #218838;
+        }
+
+        .check-btn:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.5s ease;
+        }
+
+        .matching-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .matching-column h4 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #667eea;
+            font-size: 1.3rem;
+        }
+
+        .match-item {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .match-item:hover {
+            background: #e9ecef;
+            border-color: #667eea;
+        }
+
+        .match-item.selected {
+            background: #cce7ff;
+            border-color: #007bff;
+        }
+
+        .match-item.matched {
+            background: #d4edda;
+            border-color: #28a745;
+            cursor: default;
+        }
+
+        .example-sentence {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid #667eea;
+            font-style: italic;
+            font-size: 1.1rem;
+            color: #495057;
+        }
+
+        .drag-container {
+            margin: 30px 0;
+        }
+
+        .word-pool {
+            background: #f8f9fa;
+            border: 2px dashed #ccc;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            min-height: 80px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sentence-builder {
+            background: #e8f4fd;
+            border: 2px dashed #007bff;
+            border-radius: 10px;
+            padding: 20px;
+            min-height: 80px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            position: relative;
+        }
+
+        .sentence-builder.correct {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+
+        .sentence-builder.incorrect {
+            background: #f8d7da;
+            border-color: #dc3545;
+        }
+
+        .drag-word {
+            background: #667eea;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: grab;
+            user-select: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .drag-word:hover {
+            background: #5a6fd8;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .drag-word:active {
+            cursor: grabbing;
+        }
+
+        .drag-word.in-sentence {
+            background: #28a745;
+        }
+
+        .sentence-builder-empty {
+            color: #666;
+            font-style: italic;
+            text-align: center;
+            width: 100%;
+        }
+
+        .game-complete {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .game-complete h2 {
+            color: #667eea;
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
+
+        .final-score {
+            font-size: 1.5rem;
+            color: #333;
+            margin-bottom: 30px;
+        }
+
+        .play-again-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .play-again-btn:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎓 Vocabulary Learning Games</h1>
+            <p>Master 20 vocabulary words through interactive games!</p>
+            <div class="overall-score">
+                <div class="overall-score-container">
+                    <div class="overall-score-value" id="overallScore">0</div>
+                    <div class="overall-score-label">Total Score</div>
+                </div>
+                <div class="overall-progress">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="overallProgress"></div>
+                    </div>
+                    <div class="overall-progress-text" id="overallProgressText">0% Complete</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="game-selector">
+            <div class="game-card" onclick="selectGame(1)">
+                <h3>🎯 Sentence Context</h3>
+                <p>Choose which sentence uses the word correctly</p>
+            </div>
+            <div class="game-card" onclick="selectGame(2)">
+                <h3>🔗 Word Matching</h3>
+                <p>Match words with their definitions</p>
+            </div>
+            <div class="game-card" onclick="selectGame(3)">
+                <h3>📝 Parts of Speech</h3>
+                <p>Identify the grammatical role of each word</p>
+            </div>
+            <div class="game-card" onclick="selectGame(4)">
+                <h3>🧩 Sentence Builder</h3>
+                <p>Drag words into the correct order to form sentences</p>
+            </div>
+        </div>
+
+        <!-- Game Areas -->
+        <div id="game1" class="game-area">
+            <div class="game-header">
+                <h2>🎯 Sentence Context Game</h2>
+                <div class="score-board">
+                    <div class="score-item">
+                        <div class="score-value" id="score1">0</div>
+                        <div class="score-label">Score</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="score-value" id="question1">1</div>
+                        <div class="score-label">Question</div>
+                    </div>
+                </div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress1"></div>
+            </div>
+            <div id="game1-content"></div>
+        </div>
+
+        <div id="game2" class="game-area">
+            <div class="game-header">
+                <h2>🔗 Word Matching Game</h2>
+                <div class="score-board">
+                    <div class="score-item">
+                        <div class="score-value" id="score2">0</div>
+                        <div class="score-label">Score</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="score-value" id="matches2">0</div>
+                        <div class="score-label">Matches</div>
+                    </div>
+                </div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress2"></div>
+            </div>
+            <div id="game2-content"></div>
+        </div>
+
+        <div id="game3" class="game-area">
+            <div class="game-header">
+                <h2>📝 Parts of Speech Game</h2>
+                <div class="score-board">
+                    <div class="score-item">
+                        <div class="score-value" id="score3">0</div>
+                        <div class="score-label">Score</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="score-value" id="question3">1</div>
+                        <div class="score-label">Question</div>
+                    </div>
+                </div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress3"></div>
+            </div>
+            <div id="game3-content"></div>
+        </div>
+
+        <div id="game4" class="game-area">
+            <div class="game-header">
+                <h2>🧩 Sentence Builder Game</h2>
+                <div class="score-board">
+                    <div class="score-item">
+                        <div class="score-value" id="score4">0</div>
+                        <div class="score-label">Score</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="score-value" id="question4">1</div>
+                        <div class="score-label">Question</div>
+                    </div>
+                </div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress4"></div>
+            </div>
+            <div id="game4-content"></div>
+        </div>
+    </div>
+
+    <script>
+        // Vocabulary data with all 20 words
+        const vocabulary = [
+            { word: "acumen", pos: "noun", definition: "keen insight" },
+            { word: "blemish", pos: "noun", definition: "a mark or stain on the surface which damages something; an abnormally colored patch of skin" },
+            { word: "congenial", pos: "adjective", definition: "pleasantly agreeable" },
+            { word: "enigmatic", pos: "adjective", definition: "mystifying, a secret which is hard to understand" },
+            { word: "forage", pos: "verb", definition: "to graze, rummage for food (used to describe animals)" },
+            { word: "lucid", pos: "adjective", definition: "clear, easily understandable" },
+            { word: "pliable", pos: "adjective", definition: "flexible, able to be bent" },
+            { word: "diminished", pos: "verb", definition: "reduced, lessened; to make smaller or cause to look smaller" },
+            { word: "deprecate", pos: "verb", definition: "to belittle, insult something or someone to reduce their value" },
+            { word: "pungent", pos: "adjective", definition: "having a pointed, sharp quality—often used to describe smells" },
+            { word: "indignation", pos: "noun", definition: "a feeling of righteous anger" },
+            { word: "terse", pos: "adjective", definition: "brief and to the point" },
+            { word: "imposing", pos: "adjective", definition: "impressive in appearance" },
+            { word: "ostensibly", pos: "adverb", definition: "from appearances alone" },
+            { word: "formidable", pos: "adjective", definition: "extremely impressive in strength or excellence" },
+            { word: "anticipated", pos: "verb", definition: "to think of (something that will or might happen in the future)" },
+            { word: "precarious", pos: "adjective", definition: "not safe or certain; dangerous" },
+            { word: "insular", pos: "adjective", definition: "ignorant of or uninterested in cultures, ideas, or peoples outside one's own experience" },
+            { word: "sedately", pos: "adverb", definition: "in a quiet, relaxed, or slow way without excitement or risk" },
+            { word: "tepid", pos: "adjective", definition: "slightly warm, sometimes in a way that is not pleasant" }
+        ];
+
+        // Sentence contexts for Game 1 (with correct and incorrect uses)
+        const sentenceContexts = [
+            { word: "acumen", correct: "Her business acumen helped her identify profitable opportunities that others missed.", incorrect: "The garden was filled with beautiful acumen flowers blooming in spring." },
+            { word: "blemish", correct: "The small blemish on the otherwise perfect apple made it unsuitable for sale.", incorrect: "She decided to blemish her homework before turning it in to the teacher." },
+            { word: "congenial", correct: "The congenial atmosphere at the party made everyone feel welcome and comfortable.", incorrect: "The doctor said the illness was congenial and would require immediate surgery." },
+            { word: "enigmatic", correct: "The professor's enigmatic smile left students wondering what he really thought about their answers.", incorrect: "The automatic door was very enigmatic and opened whenever someone approached." },
+            { word: "forage", correct: "The deer would forage for berries and leaves in the early morning hours.", incorrect: "She decided to forage her old clothes to make room in the closet." },
+            { word: "lucid", correct: "Despite his age, the elderly man remained lucid and could explain complex topics clearly.", incorrect: "The lucid colors of the sunset were too bright to look at directly." },
+            { word: "pliable", correct: "The warm clay became pliable and easy to shape into a beautiful vase.", incorrect: "The pliable student always disagreed with the teacher's instructions." },
+            { word: "diminished", correct: "The sound of thunder diminished as the storm moved further away.", incorrect: "She diminished the book to her friend after finishing the last chapter." },
+            { word: "deprecate", correct: "It's wrong to deprecate someone's efforts just because they're still learning.", incorrect: "The value of the antique will deprecate significantly over the next decade." },
+            { word: "pungent", correct: "The pungent aroma of garlic filled the kitchen as she prepared dinner.", incorrect: "His pungent remarks during the meeting showed great wisdom and insight." },
+            { word: "indignation", correct: "She felt a surge of indignation when she witnessed the unfair treatment of the workers.", incorrect: "The doctor prescribed indignation to help with her digestive problems." },
+            { word: "terse", correct: "His terse response of 'Fine' indicated he didn't want to discuss the matter further.", incorrect: "The terse fabric felt incredibly soft and luxurious against her skin." },
+            { word: "imposing", correct: "The imposing castle stood majestically on the hilltop, dominating the landscape.", incorrect: "She was imposing her friend to help her move to a new apartment." },
+            { word: "ostensibly", correct: "The meeting was ostensibly about budget planning, but they spent most time discussing office policies.", incorrect: "She ostensibly completed her assignment and submitted it before the deadline." },
+            { word: "formidable", correct: "The chess champion proved to be a formidable opponent who rarely lost a match.", incorrect: "The formidable weather made it perfect for a picnic in the park." },
+            { word: "anticipated", correct: "The students anticipated the results of their final exams with nervous excitement.", incorrect: "The old building was anticipated by the city due to safety violations." },
+            { word: "precarious", correct: "The hiker found herself in a precarious position on the narrow mountain ledge.", incorrect: "The precarious child always followed the rules and never got into trouble." },
+            { word: "insular", correct: "His insular worldview prevented him from appreciating different cultural perspectives.", incorrect: "The insular material kept the house warm during the cold winter months." },
+            { word: "sedately", correct: "The elderly couple walked sedately through the park, enjoying the peaceful afternoon.", incorrect: "The race car driver sedately accelerated through the dangerous curve." },
+            { word: "tepid", correct: "The tea had grown tepid while she was distracted by an important phone call.", incorrect: "His tepid enthusiasm for the project inspired everyone on the team." }
+        ];
+
+        // Example sentences for Game 3 (Parts of Speech)
+        const exampleSentences = {
+            "acumen": "Her business acumen helped close the deal successfully.",
+            "blemish": "The small blemish on the fruit made it less appealing.",
+            "congenial": "The congenial host made everyone feel welcome at the party.",
+            "enigmatic": "His enigmatic response left everyone puzzled and curious.",
+            "forage": "The animals forage for food in the early morning hours.",
+            "lucid": "The professor gave a lucid explanation of the complex theory.",
+            "pliable": "The warm clay became pliable and easy to shape.",
+            "diminished": "The sound diminished as the train moved further away.",
+            "deprecate": "You shouldn't deprecate her efforts when she's trying so hard.",
+            "pungent": "The pungent smell of garlic filled the entire kitchen.",
+            "indignation": "She felt deep indignation at the unfair treatment of workers.",
+            "terse": "His terse reply indicated he didn't want to discuss it further.",
+            "imposing": "The imposing castle dominated the landscape for miles around.",
+            "ostensibly": "The meeting was ostensibly about planning, but focused on complaints.",
+            "formidable": "She proved to be a formidable opponent in the chess tournament.",
+            "anticipated": "The students anticipated their exam results with nervous excitement.",
+            "precarious": "The hiker found himself in a precarious position on the cliff.",
+            "insular": "His insular thinking prevented him from considering other perspectives.",
+            "sedately": "The elderly couple walked sedately through the peaceful garden.",
+            "tepid": "The coffee had grown tepid while she worked on her computer."
+        };
+
+        // Sentence construction data for Game 4 (Drag and drop)
+        const sentenceConstructions = [
+            { word: "acumen", words: ["Her", "business", "acumen", "impressed", "the", "investors"], correctOrder: ["Her", "business", "acumen", "impressed", "the", "investors"] },
+            { word: "blemish", words: ["The", "small", "blemish", "ruined", "the", "perfect", "apple"], correctOrder: ["The", "small", "blemish", "ruined", "the", "perfect", "apple"] },
+            { word: "congenial", words: ["Everyone", "enjoyed", "the", "congenial", "atmosphere", "at", "dinner"], correctOrder: ["Everyone", "enjoyed", "the", "congenial", "atmosphere", "at", "dinner"] },
+            { word: "enigmatic", words: ["His", "enigmatic", "smile", "puzzled", "all", "the", "guests"], correctOrder: ["His", "enigmatic", "smile", "puzzled", "all", "the", "guests"] },
+            { word: "forage", words: ["The", "deer", "forage", "for", "food", "in", "the", "forest"], correctOrder: ["The", "deer", "forage", "for", "food", "in", "the", "forest"] },
+            { word: "lucid", words: ["The", "professor", "gave", "a", "lucid", "explanation", "of", "the", "concept"], correctOrder: ["The", "professor", "gave", "a", "lucid", "explanation", "of", "the", "concept"] },
+            { word: "pliable", words: ["The", "warm", "clay", "became", "pliable", "and", "easy", "to", "shape"], correctOrder: ["The", "warm", "clay", "became", "pliable", "and", "easy", "to", "shape"] },
+            { word: "diminished", words: ["The", "sound", "diminished", "as", "we", "walked", "away"], correctOrder: ["The", "sound", "diminished", "as", "we", "walked", "away"] },
+            { word: "deprecate", words: ["You", "should", "not", "deprecate", "her", "efforts", "so", "harshly"], correctOrder: ["You", "should", "not", "deprecate", "her", "efforts", "so", "harshly"] },
+            { word: "pungent", words: ["The", "pungent", "smell", "of", "garlic", "filled", "the", "kitchen"], correctOrder: ["The", "pungent", "smell", "of", "garlic", "filled", "the", "kitchen"] },
+            { word: "indignation", words: ["She", "felt", "deep", "indignation", "at", "the", "unfair", "treatment"], correctOrder: ["She", "felt", "deep", "indignation", "at", "the", "unfair", "treatment"] },
+            { word: "terse", words: ["His", "terse", "reply", "ended", "the", "conversation", "abruptly"], correctOrder: ["His", "terse", "reply", "ended", "the", "conversation", "abruptly"] },
+            { word: "imposing", words: ["The", "imposing", "castle", "dominated", "the", "entire", "valley"], correctOrder: ["The", "imposing", "castle", "dominated", "the", "entire", "valley"] },
+            { word: "ostensibly", words: ["The", "meeting", "was", "ostensibly", "about", "budget", "planning"], correctOrder: ["The", "meeting", "was", "ostensibly", "about", "budget", "planning"] },
+            { word: "formidable", words: ["She", "proved", "to", "be", "a", "formidable", "opponent"], correctOrder: ["She", "proved", "to", "be", "a", "formidable", "opponent"] },
+            { word: "anticipated", words: ["The", "students", "anticipated", "their", "exam", "results", "nervously"], correctOrder: ["The", "students", "anticipated", "their", "exam", "results", "nervously"] },
+            { word: "precarious", words: ["The", "hiker", "found", "himself", "in", "a", "precarious", "position"], correctOrder: ["The", "hiker", "found", "himself", "in", "a", "precarious", "position"] },
+            { word: "insular", words: ["His", "insular", "thinking", "prevented", "him", "from", "considering", "new", "ideas"], correctOrder: ["His", "insular", "thinking", "prevented", "him", "from", "considering", "new", "ideas"] },
+            { word: "sedately", words: ["The", "elderly", "couple", "walked", "sedately", "through", "the", "park"], correctOrder: ["The", "elderly", "couple", "walked", "sedately", "through", "the", "park"] },
+            { word: "tepid", words: ["The", "coffee", "had", "grown", "tepid", "while", "she", "worked"], correctOrder: ["The", "coffee", "had", "grown", "tepid", "while", "she", "worked"] }
+        ];
+
+        // Game state tracking
+        var gameStates = {
+            1: { score: 0, currentQuestion: 0, attempted: false, questions: [], completed: false },
+            2: { score: 0, matches: 0, selectedWord: null, selectedDef: null, matched: [], completed: false },
+            3: { score: 0, currentQuestion: 0, attempted: false, questions: [], completed: false },
+            4: { score: 0, currentQuestion: 0, attempted: false, questions: [], completed: false }
+        };
+
+        var currentGame = 0;
+        var maxScores = { 1: 200, 2: 200, 3: 200, 4: 300 };
+        var totalMaxScore = 900;
+
+        // Utility functions
+        function shuffleArray(array) {
+            for (var i = array.length - 1; i > 0; i--) {
+                var j = Math.floor(Math.random() * (i + 1));
+                var temp = array[i];
+                array[i] = array[j];
+                array[j] = temp;
+            }
+        }
+
+        function updateProgress(gameNum, current, total) {
+            var percentage = (current / total) * 100;
+            document.getElementById('progress' + gameNum).style.width = percentage + '%';
+        }
+
+        function updateOverallScore() {
+            var totalScore = gameStates[1].score + gameStates[2].score + gameStates[3].score + gameStates[4].score;
+            var completedGames = 0;
+            if (gameStates[1].completed) completedGames++;
+            if (gameStates[2].completed) completedGames++;
+            if (gameStates[3].completed) completedGames++;
+            if (gameStates[4].completed) completedGames++;
+            
+            var overallPercentage = Math.round((totalScore / totalMaxScore) * 100);
+            var progressPercentage = (completedGames / 4) * 100;
+            
+            document.getElementById('overallScore').textContent = totalScore;
+            document.getElementById('overallProgress').style.width = progressPercentage + '%';
+            document.getElementById('overallProgressText').textContent = completedGames + '/4 Games Complete (' + overallPercentage + '% Score)';
+        }
+
+        // Main game selection function
+        function selectGame(gameNumber) {
+            // Update active game card
+            var cards = document.querySelectorAll('.game-card');
+            for (var i = 0; i < cards.length; i++) {
+                cards[i].classList.remove('active');
+            }
+            cards[gameNumber - 1].classList.add('active');
+            
+            // Hide all games
+            var areas = document.querySelectorAll('.game-area');
+            for (var i = 0; i < areas.length; i++) {
+                areas[i].classList.remove('active');
+            }
+            
+            // Show selected game
+            document.getElementById('game' + gameNumber).classList.add('active');
+            currentGame = gameNumber;
+            
+            // Initialize the game
+            if (gameNumber === 1) initializeGame1();
+            else if (gameNumber === 2) initializeGame2();
+            else if (gameNumber === 3) initializeGame3();
+            else if (gameNumber === 4) initializeGame4();
+        }
+
+        // GAME 1: Sentence Context
+        function initializeGame1() {
+            if (gameStates[1].questions.length === 0) {
+                gameStates[1].questions = sentenceContexts.slice();
+                shuffleArray(gameStates[1].questions);
+            }
+            showQuestion1();
+        }
+
+        function showQuestion1() {
+            var state = gameStates[1];
+            var question = state.questions[state.currentQuestion];
+            
+            updateProgress(1, state.currentQuestion + 1, state.questions.length);
+            
+            // Randomly decide if correct answer goes first or second
+            var correctFirst = Math.random() < 0.5;
+            var firstOption = correctFirst ? question.correct : question.incorrect;
+            var secondOption = correctFirst ? question.incorrect : question.correct;
+            
+            var vocabItem = null;
+            for (var i = 0; i < vocabulary.length; i++) {
+                if (vocabulary[i].word === question.word) {
+                    vocabItem = vocabulary[i];
+                    break;
+                }
+            }
+            
+            var content = '<div class="question-container">' +
+                '<div class="question">' +
+                'Which sentence uses the word "<strong>' + question.word + '</strong>" correctly?' +
+                '<br><small style="color: #666; font-weight: normal;">Definition: ' + vocabItem.definition + '</small>' +
+                '</div>' +
+                '<div class="options">' +
+                '<div class="option" onclick="checkAnswer1(this, ' + correctFirst + ')">' + firstOption + '</div>' +
+                '<div class="option" onclick="checkAnswer1(this, ' + (!correctFirst) + ')">' + secondOption + '</div>' +
+                '</div>' +
+                '</div>' +
+                '<div id="feedback1"></div>' +
+                '<div id="buttons1"></div>';
+            
+            document.getElementById('game1-content').innerHTML = content;
+            document.getElementById('question1').textContent = state.currentQuestion + 1;
+        }
+
+        function checkAnswer1(element, isCorrect) {
+            if (element.classList.contains('correct') || element.classList.contains('incorrect')) return;
+            
+            var state = gameStates[1];
+            var allOptions = document.querySelectorAll('#game1 .option');
+            
+            // Disable all options
+            for (var i = 0; i < allOptions.length; i++) {
+                allOptions[i].style.pointerEvents = 'none';
+            }
+            
+            if (isCorrect) {
+                element.classList.add('correct');
+                var points = state.attempted ? 5 : 10;
+                state.score += points;
+                document.getElementById('feedback1').innerHTML = 
+                    '<div class="feedback correct">Correct! +' + points + ' points</div>';
+                document.getElementById('buttons1').innerHTML = 
+                    '<button class="next-btn" onclick="nextQuestion1()">Next Question</button>';
+            } else {
+                element.classList.add('incorrect');
+                state.attempted = true;
+                document.getElementById('feedback1').innerHTML = 
+                    '<div class="feedback incorrect">Incorrect. Try again for reduced points!</div>';
+                document.getElementById('buttons1').innerHTML = 
+                    '<button class="retry-btn" onclick="retryQuestion1()">Try Again</button>';
+            }
+            
+            document.getElementById('score1').textContent = state.score;
+            updateOverallScore();
+        }
+
+        function retryQuestion1() {
+            var allOptions = document.querySelectorAll('#game1 .option');
+            for (var i = 0; i < allOptions.length; i++) {
+                allOptions[i].style.pointerEvents = 'auto';
+                allOptions[i].classList.remove('incorrect');
+            }
+            document.getElementById('feedback1').innerHTML = '';
+            document.getElementById('buttons1').innerHTML = '';
+        }
+
+        function nextQuestion1() {
+            var state = gameStates[1];
+            state.currentQuestion++;
+            state.attempted = false;
+            
+            if (state.currentQuestion >= state.questions.length) {
+                state.completed = true;
+                showGameComplete(1);
+            } else {
+                showQuestion1();
+            }
+        }
+
+        // GAME 2: Word Matching
+        function initializeGame2() {
+            var state = gameStates[2];
+            if (state.matched.length === 0) {
+                state.matched = [];
+                state.selectedWord = null;
+                state.selectedDef = null;
+            }
+            showMatching2();
+        }
+
+        function showMatching2() {
+            var state = gameStates[2];
+            var remainingWords = [];
+            for (var i = 0; i < vocabulary.length; i++) {
+                var found = false;
+                for (var j = 0; j < state.matched.length; j++) {
+                    if (state.matched[j] === vocabulary[i].word) {
+                        found = true;
+                        break;
+                    }
+                }
+                if (!found) {
+                    remainingWords.push(vocabulary[i]);
+                }
+            }
+            
+            updateProgress(2, state.matches, vocabulary.length);
+            
+            if (remainingWords.length === 0) {
+                state.completed = true;
+                showGameComplete(2);
+                return;
+            }
+            
+            var shuffledWords = remainingWords.slice();
+            var shuffledDefs = remainingWords.slice();
+            shuffleArray(shuffledWords);
+            shuffleArray(shuffledDefs);
+            
+            var content = '<div class="matching-container">' +
+                '<div class="matching-column">' +
+                '<h4>Words</h4>';
+            
+            for (var i = 0; i < shuffledWords.length; i++) {
+                content += '<div class="match-item word-item" data-word="' + shuffledWords[i].word + 
+                          '" onclick="selectWord(\'' + shuffledWords[i].word + '\')">' + 
+                          shuffledWords[i].word + '</div>';
+            }
+            
+            content += '</div><div class="matching-column"><h4>Definitions</h4>';
+            
+            for (var i = 0; i < shuffledDefs.length; i++) {
+                content += '<div class="match-item def-item" data-word="' + shuffledDefs[i].word + 
+                          '" onclick="selectDefinition(\'' + shuffledDefs[i].word + '\')">' + 
+                          shuffledDefs[i].definition + '</div>';
+            }
+            
+            content += '</div></div><div id="feedback2"></div>';
+            
+            document.getElementById('game2-content').innerHTML = content;
+            document.getElementById('matches2').textContent = state.matches;
+        }
+
+        function selectWord(word) {
+            var state = gameStates[2];
+            
+            // Clear previous word selection
+            var wordItems = document.querySelectorAll('.word-item');
+            for (var i = 0; i < wordItems.length; i++) {
+                wordItems[i].classList.remove('selected');
+            }
+            
+            // Select new word
+            var wordElement = document.querySelector('[data-word="' + word + '"].word-item');
+            if (wordElement) {
+                wordElement.classList.add('selected');
+                state.selectedWord = word;
+                checkMatch2();
+            }
+        }
+
+        function selectDefinition(word) {
+            var state = gameStates[2];
+            
+            // Clear previous definition selection
+            var defItems = document.querySelectorAll('.def-item');
+            for (var i = 0; i < defItems.length; i++) {
+                defItems[i].classList.remove('selected');
+            }
+            
+            // Select new definition
+            var defElement = document.querySelector('[data-word="' + word + '"].def-item');
+            if (defElement) {
+                defElement.classList.add('selected');
+                state.selectedDef = word;
+                checkMatch2();
+            }
+        }
+
+        function checkMatch2() {
+            var state = gameStates[2];
+            
+            if (state.selectedWord && state.selectedDef) {
+                if (state.selectedWord === state.selectedDef) {
+                    // Correct match
+                    state.score += 10;
+                    state.matches++;
+                    state.matched.push(state.selectedWord);
+                    
+                    // Mark as matched
+                    var wordElement = document.querySelector('[data-word="' + state.selectedWord + '"].word-item');
+                    var defElement = document.querySelector('[data-word="' + state.selectedDef + '"].def-item');
+                    if (wordElement) wordElement.classList.add('matched');
+                    if (defElement) defElement.classList.add('matched');
+                    
+                    document.getElementById('feedback2').innerHTML = 
+                        '<div class="feedback correct">Perfect match! +10 points</div>';
+                    
+                    setTimeout(function() {
+                        document.getElementById('feedback2').innerHTML = '';
+                        showMatching2();
+                    }, 1500);
+                } else {
+                    // Incorrect match
+                    document.getElementById('feedback2').innerHTML = 
+                        '<div class="feedback incorrect">Not a match. Try again!</div>';
+                    
+                    setTimeout(function() {
+                        document.getElementById('feedback2').innerHTML = '';
+                        var matchItems = document.querySelectorAll('.match-item');
+                        for (var i = 0; i < matchItems.length; i++) {
+                            matchItems[i].classList.remove('selected');
+                        }
+                    }, 1500);
+                }
+                
+                state.selectedWord = null;
+                state.selectedDef = null;
+                document.getElementById('score2').textContent = state.score;
+                document.getElementById('matches2').textContent = state.matches;
+                updateOverallScore();
+            }
+        }
+
+        // GAME 3: Parts of Speech
+        function initializeGame3() {
+            if (gameStates[3].questions.length === 0) {
+                gameStates[3].questions = vocabulary.slice();
+                shuffleArray(gameStates[3].questions);
+            }
+            showQuestion3();
+        }
+
+        function showQuestion3() {
+            var state = gameStates[3];
+            var question = state.questions[state.currentQuestion];
+            
+            updateProgress(3, state.currentQuestion + 1, state.questions.length);
+            
+            // Create wrong options
+            var allPOS = ['noun', 'verb', 'adjective', 'adverb'];
+            var wrongOptions = [];
+            for (var i = 0; i < allPOS.length; i++) {
+                if (allPOS[i] !== question.pos) {
+                    wrongOptions.push(allPOS[i]);
+                }
+            }
+            var options = [question.pos, wrongOptions[0], wrongOptions[1]];
+            shuffleArray(options);
+            
+            var content = '<div class="question-container">' +
+                '<div class="question">' +
+                'What part of speech is the word "<strong>' + question.word + '</strong>" in this sentence?' +
+                '<br><small style="color: #666; font-weight: normal;">Definition: ' + question.definition + '</small>' +
+                '</div>' +
+                '<div class="example-sentence">' +
+                '"' + exampleSentences[question.word] + '"' +
+                '</div>' +
+                '<div class="options">';
+            
+            for (var i = 0; i < options.length; i++) {
+                var optionText = options[i].charAt(0).toUpperCase() + options[i].slice(1);
+                content += '<div class="option" onclick="checkAnswer3(this, \'' + options[i] + '\', \'' + question.pos + '\')">' + 
+                          optionText + '</div>';
+            }
+            
+            content += '</div></div><div id="feedback3"></div><div id="buttons3"></div>';
+            
+            document.getElementById('game3-content').innerHTML = content;
+            document.getElementById('question3').textContent = state.currentQuestion + 1;
+        }
+
+        function checkAnswer3(element, selected, correct) {
+            if (element.classList.contains('correct') || element.classList.contains('incorrect')) return;
+            
+            var state = gameStates[3];
+            var allOptions = document.querySelectorAll('#game3 .option');
+            
+            // Disable all options
+            for (var i = 0; i < allOptions.length; i++) {
+                allOptions[i].style.pointerEvents = 'none';
+            }
+            
+            if (selected === correct) {
+                element.classList.add('correct');
+                var points = state.attempted ? 5 : 10;
+                state.score += points;
+                document.getElementById('feedback3').innerHTML = 
+                    '<div class="feedback correct">Correct! +' + points + ' points</div>';
+                document.getElementById('buttons3').innerHTML = 
+                    '<button class="next-btn" onclick="nextQuestion3()">Next Question</button>';
+            } else {
+                element.classList.add('incorrect');
+                state.attempted = true;
+                document.getElementById('feedback3').innerHTML = 
+                    '<div class="feedback incorrect">Incorrect. The correct answer is "' + correct + '". Try again for reduced points!</div>';
+                document.getElementById('buttons3').innerHTML = 
+                    '<button class="retry-btn" onclick="retryQuestion3()">Try Again</button>';
+            }
+            
+            document.getElementById('score3').textContent = state.score;
+            updateOverallScore();
+        }
+
+        function retryQuestion3() {
+            var allOptions = document.querySelectorAll('#game3 .option');
+            for (var i = 0; i < allOptions.length; i++) {
+                allOptions[i].style.pointerEvents = 'auto';
+                allOptions[i].classList.remove('incorrect');
+            }
+            document.getElementById('feedback3').innerHTML = '';
+            document.getElementById('buttons3').innerHTML = '';
+        }
+
+        function nextQuestion3() {
+            var state = gameStates[3];
+            state.currentQuestion++;
+            state.attempted = false;
+            
+            if (state.currentQuestion >= state.questions.length) {
+                state.completed = true;
+                showGameComplete(3);
+            } else {
+                showQuestion3();
+            }
+        }
+
+        // GAME 4: Sentence Builder
+        function initializeGame4() {
+            if (gameStates[4].questions.length === 0) {
+                gameStates[4].questions = sentenceConstructions.slice();
+                shuffleArray(gameStates[4].questions);
+            }
+            showQuestion4();
+        }
+
+        function showQuestion4() {
+            var state = gameStates[4];
+            var question = state.questions[state.currentQuestion];
+            
+            var vocabItem = null;
+            for (var i = 0; i < vocabulary.length; i++) {
+                if (vocabulary[i].word === question.word) {
+                    vocabItem = vocabulary[i];
+                    break;
+                }
+            }
+            
+            updateProgress(4, state.currentQuestion + 1, state.questions.length);
+            
+            // Shuffle the words for display
+            var shuffledWords = question.words.slice();
+            shuffleArray(shuffledWords);
+            
+            var content = '<div class="question-container">' +
+                '<div class="question">' +
+                'Drag the words into the correct order to form a meaningful sentence using "<strong>' + question.word + '</strong>"' +
+                '<br><small style="color: #666; font-weight: normal;">Definition: ' + vocabItem.definition + '</small>' +
+                '</div>' +
+                '<div class="drag-container">' +
+                '<h4 style="margin-bottom: 10px;">Word Pool:</h4>' +
+                '<div class="word-pool" id="wordPool4">';
+            
+            for (var i = 0; i < shuffledWords.length; i++) {
+                content += '<div class="drag-word" draggable="true" data-word="' + shuffledWords[i] + 
+                          '" data-index="' + i + '">' + shuffledWords[i] + '</div>';
+            }
+            
+            content += '</div>' +
+                '<h4 style="margin-bottom: 10px;">Build your sentence:</h4>' +
+                '<div class="sentence-builder" id="sentenceBuilder4">' +
+                '<div class="sentence-builder-empty">Drag words here to build your sentence</div>' +
+                '</div>' +
+                '<button class="check-btn" id="checkBtn4" onclick="checkSentence4()" disabled>Check Sentence</button>' +
+                '</div>' +
+                '</div>' +
+                '<div id="feedback4"></div>' +
+                '<div id="buttons4"></div>';
+            
+            document.getElementById('game4-content').innerHTML = content;
+            document.getElementById('question4').textContent = state.currentQuestion + 1;
+            
+            // Add drag and drop functionality
+            setupDragAndDrop4();
+        }
+
+        function setupDragAndDrop4() {
+            var wordPool = document.getElementById('wordPool4');
+            var sentenceBuilder = document.getElementById('sentenceBuilder4');
+            
+            // Add event listeners for drag and drop
+            wordPool.addEventListener('dragstart', function(e) {
+                if (e.target.classList.contains('drag-word')) {
+                    e.dataTransfer.setData('text/plain', e.target.dataset.word);
+                    e.dataTransfer.setData('source', 'pool');
+                    e.target.style.opacity = '0.5';
+                }
+            });
+            
+            wordPool.addEventListener('dragend', function(e) {
+                if (e.target.classList.contains('drag-word')) {
+                    e.target.style.opacity = '1';
+                }
+            });
+            
+            sentenceBuilder.addEventListener('dragstart', function(e) {
+                if (e.target.classList.contains('drag-word')) {
+                    e.dataTransfer.setData('text/plain', e.target.dataset.word);
+                    e.dataTransfer.setData('source', 'sentence');
+                    e.target.style.opacity = '0.5';
+                }
+            });
+            
+            sentenceBuilder.addEventListener('dragend', function(e) {
+                if (e.target.classList.contains('drag-word')) {
+                    e.target.style.opacity = '1';
+                }
+            });
+            
+            // Allow dropping in sentence builder
+            sentenceBuilder.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                sentenceBuilder.style.background = '#cce7ff';
+            });
+            
+            sentenceBuilder.addEventListener('dragleave', function(e) {
+                if (!sentenceBuilder.contains(e.relatedTarget)) {
+                    sentenceBuilder.style.background = '#e8f4fd';
+                }
+            });
+            
+            sentenceBuilder.addEventListener('drop', function(e) {
+                e.preventDefault();
+                var word = e.dataTransfer.getData('text/plain');
+                var source = e.dataTransfer.getData('source');
+                
+                if (source === 'pool') {
+                    // Move word from pool to sentence
+                    var wordElement = wordPool.querySelector('[data-word="' + word + '"]');
+                    if (wordElement) {
+                        wordElement.classList.add('in-sentence');
+                        sentenceBuilder.appendChild(wordElement);
+                        updateSentenceBuilder4();
+                    }
+                }
+                sentenceBuilder.style.background = '#e8f4fd';
+            });
+            
+            // Allow dropping back in word pool
+            wordPool.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                wordPool.style.background = '#f0f0f0';
+            });
+            
+            wordPool.addEventListener('dragleave', function(e) {
+                if (!wordPool.contains(e.relatedTarget)) {
+                    wordPool.style.background = '#f8f9fa';
+                }
+            });
+            
+            wordPool.addEventListener('drop', function(e) {
+                e.preventDefault();
+                var word = e.dataTransfer.getData('text/plain');
+                var source = e.dataTransfer.getData('source');
+                
+                if (source === 'sentence') {
+                    // Move word back to pool
+                    var wordElement = sentenceBuilder.querySelector('[data-word="' + word + '"]');
+                    if (wordElement) {
+                        wordElement.classList.remove('in-sentence');
+                        wordPool.appendChild(wordElement);
+                        updateSentenceBuilder4();
+                    }
+                }
+                wordPool.style.background = '#f8f9fa';
+            });
+        }
+
+        function updateSentenceBuilder4() {
+            var sentenceBuilder = document.getElementById('sentenceBuilder4');
+            var checkBtn = document.getElementById('checkBtn4');
+            var words = sentenceBuilder.querySelectorAll('.drag-word');
+            
+            if (words.length === 0) {
+                sentenceBuilder.innerHTML = '<div class="sentence-builder-empty">Drag words here to build your sentence</div>';
+                checkBtn.disabled = true;
+            } else {
+                // Remove empty message if it exists
+                var emptyMsg = sentenceBuilder.querySelector('.sentence-builder-empty');
+                if (emptyMsg) {
+                    emptyMsg.remove();
+                }
+                checkBtn.disabled = false;
+            }
+        }
+
+        function checkSentence4() {
+            var state = gameStates[4];
+            var question = state.questions[state.currentQuestion];
+            var sentenceBuilder = document.getElementById('sentenceBuilder4');
+            var words = sentenceBuilder.querySelectorAll('.drag-word');
+            
+            // Get the current order
+            var currentOrder = [];
+            for (var i = 0; i < words.length; i++) {
+                currentOrder.push(words[i].dataset.word);
+            }
+            
+            // Check if it matches the correct order
+            var isCorrect = true;
+            if (currentOrder.length !== question.correctOrder.length) {
+                isCorrect = false;
+            } else {
+                for (var i = 0; i < currentOrder.length; i++) {
+                    if (currentOrder[i] !== question.correctOrder[i]) {
+                        isCorrect = false;
+                        break;
+                    }
+                }
+            }
+            
+            if (isCorrect) {
+                var points = state.attempted ? 8 : 15;
+                state.score += points;
+                sentenceBuilder.classList.add('correct');
+                
+                document.getElementById('feedback4').innerHTML = 
+                    '<div class="feedback correct">Perfect! You built the sentence correctly. +' + points + ' points' +
+                    '<br><strong>Correct sentence:</strong> "' + currentOrder.join(' ') + '"</div>';
+                
+                document.getElementById('buttons4').innerHTML = 
+                    '<button class="next-btn" onclick="nextQuestion4()">Next Question</button>';
+            } else {
+                state.attempted = true;
+                sentenceBuilder.classList.add('incorrect');
+                
+                document.getElementById('feedback4').innerHTML = 
+                    '<div class="feedback incorrect">Not quite right. Try rearranging the words for reduced points!' +
+                    '<br><strong>Your sentence:</strong> "' + currentOrder.join(' ') + '"</div>';
+                
+                document.getElementById('buttons4').innerHTML = 
+                    '<button class="retry-btn" onclick="retryQuestion4()">Try Again</button>';
+            }
+            
+            document.getElementById('score4').textContent = state.score;
+            updateOverallScore();
+        }
+
+        function retryQuestion4() {
+            var sentenceBuilder = document.getElementById('sentenceBuilder4');
+            sentenceBuilder.classList.remove('incorrect');
+            document.getElementById('feedback4').innerHTML = '';
+            document.getElementById('buttons4').innerHTML = '';
+        }
+
+        function nextQuestion4() {
+            var state = gameStates[4];
+            state.currentQuestion++;
+            state.attempted = false;
+            
+            if (state.currentQuestion >= state.questions.length) {
+                state.completed = true;
+                showGameComplete(4);
+            } else {
+                showQuestion4();
+            }
+        }
+
+        // Game completion function
+        function showGameComplete(gameNum) {
+            var state = gameStates[gameNum];
+            var gameNames = { 1: "Sentence Context", 2: "Word Matching", 3: "Parts of Speech", 4: "Sentence Builder" };
+            var percentage = Math.round((state.score / maxScores[gameNum]) * 100);
+            
+            // Check if all games are completed
+            var allCompleted = gameStates[1].completed && gameStates[2].completed && 
+                              gameStates[3].completed && gameStates[4].completed;
+            var totalScore = gameStates[1].score + gameStates[2].score + gameStates[3].score + gameStates[4].score;
+            var overallPercentage = Math.round((totalScore / totalMaxScore) * 100);
+            
+            var congratsMessage = '';
+            if (allCompleted) {
+                congratsMessage = '<div style="background: linear-gradient(135deg, #ffd700, #ffed4e); padding: 20px; border-radius: 15px; margin: 20px 0; color: #333;">' +
+                    '<h3>🌟 ALL GAMES COMPLETED! 🌟</h3>' +
+                    '<p style="font-size: 1.2rem; margin: 10px 0;">Total Score: <strong>' + totalScore + '/' + totalMaxScore + '</strong> (' + overallPercentage + '%)</p>' +
+                    '<p>You\'ve mastered all 20 vocabulary words across all game types!</p></div>';
+            }
+            
+            var content = '<div class="game-complete">' +
+                '<h2>🎉 ' + gameNames[gameNum] + ' Complete!</h2>' +
+                '<div class="final-score">You scored <strong>' + state.score + '</strong> out of ' + maxScores[gameNum] + ' points<br>' +
+                'That\'s <strong>' + percentage + '%</strong>!</div>' +
+                congratsMessage +
+                '<button class="play-again-btn" onclick="resetGame(' + gameNum + ')">Play Again</button></div>';
+            
+            document.getElementById('game' + gameNum + '-content').innerHTML = content;
+            updateProgress(gameNum, 1, 1);
+            updateOverallScore();
+        }
+
+        function resetGame(gameNum) {
+            // Reset game state
+            if (gameNum === 1) {
+                gameStates[1] = { score: 0, currentQuestion: 0, attempted: false, questions: [], completed: false };
+            } else if (gameNum === 2) {
+                gameStates[2] = { score: 0, matches: 0, selectedWord: null, selectedDef: null, matched: [], completed: false };
+            } else if (gameNum === 3) {
+                gameStates[3] = { score: 0, currentQuestion: 0, attempted: false, questions: [], completed: false };
+            } else if (gameNum === 4) {
+                gameStates[4] = { score: 0, currentQuestion: 0, attempted: false, questions: [], completed: false };
+            }
+            
+            // Reset display
+            document.getElementById('score' + gameNum).textContent = '0';
+            if (gameNum !== 2) {
+                document.getElementById('question' + gameNum).textContent = '1';
+            } else {
+                document.getElementById('matches2').textContent = '0';
+            }
+            
+            // Update overall score
+            updateOverallScore();
+            
+            // Restart the game
+            selectGame(gameNum);
+        }
+
+        // Initialize on page load
+        window.onload = function() {
+            updateOverallScore();
+            selectGame(1);
+        };
+    </script>
+</body>
+</html>
