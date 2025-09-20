@@ -86,6 +86,19 @@
             font-size: 1rem;
         }
 
+        .instructions {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .instructions h2 {
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 600;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            margin: 0;
+        }
+
         .game-selector {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
@@ -456,6 +469,147 @@
             background: #218838;
             transform: translateY(-2px);
         }
+
+        .perfect-score-badge {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            border: 3px solid #ff6b35;
+            border-radius: 50%;
+            width: 120px;
+            height: 120px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            box-shadow: 0 10px 30px rgba(255, 107, 53, 0.4);
+            animation: perfectBadgeFloat 3s ease-in-out infinite;
+            cursor: pointer;
+            z-index: 1000;
+        }
+
+        .perfect-score-badge.show {
+            display: flex;
+        }
+
+        .badge-icon {
+            font-size: 2.5rem;
+            margin-bottom: 5px;
+        }
+
+        .badge-text {
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: #333;
+            text-align: center;
+            line-height: 1.1;
+        }
+
+        @keyframes perfectBadgeFloat {
+            0%, 100% { 
+                transform: translateY(0px) rotate(0deg);
+                box-shadow: 0 10px 30px rgba(255, 107, 53, 0.4);
+            }
+            50% { 
+                transform: translateY(-10px) rotate(5deg);
+                box-shadow: 0 20px 40px rgba(255, 107, 53, 0.6);
+            }
+        }
+
+        .perfect-score-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+
+        .perfect-score-modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            max-width: 500px;
+            margin: 20px;
+            position: relative;
+            animation: modalSlideIn 0.5s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                transform: scale(0.7) translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1) translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .modal-close:hover {
+            color: #333;
+        }
+
+        .perfect-score-title {
+            font-size: 2.5rem;
+            color: #667eea;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .perfect-score-message {
+            font-size: 1.2rem;
+            color: #333;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        .achievement-badge {
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            border: 4px solid #ff6b35;
+            border-radius: 50%;
+            width: 150px;
+            height: 150px;
+            margin: 20px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            box-shadow: 0 15px 40px rgba(255, 107, 53, 0.3);
+        }
+
+        .achievement-icon {
+            font-size: 4rem;
+            margin-bottom: 10px;
+        }
+
+        .achievement-text {
+            font-size: 1rem;
+            font-weight: bold;
+            color: #333;
+            text-align: center;
+        }
     </style>
 </head>
 <body>
@@ -475,6 +629,10 @@
                     <div class="overall-progress-text" id="overallProgressText">0% Complete</div>
                 </div>
             </div>
+        </div>
+
+        <div class="instructions">
+            <h2>📚 Select which game you would like to play:</h2>
         </div>
 
         <div class="game-selector">
@@ -575,6 +733,31 @@
                 <div class="progress-fill" id="progress4"></div>
             </div>
             <div id="game4-content"></div>
+        </div>
+    </div>
+
+    <!-- Perfect Score Badge -->
+    <div class="perfect-score-badge" id="perfectBadge" onclick="showPerfectScoreModal()">
+        <div class="badge-icon">🏆</div>
+        <div class="badge-text">PERFECT<br>SCORE!</div>
+    </div>
+
+    <!-- Perfect Score Modal -->
+    <div class="perfect-score-modal" id="perfectModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="hidePerfectScoreModal()">×</button>
+            <h2 class="perfect-score-title">🎉 PERFECT SCORE ACHIEVED! 🎉</h2>
+            <div class="achievement-badge">
+                <div class="achievement-icon">👑</div>
+                <div class="achievement-text">VOCABULARY<br>MASTER</div>
+            </div>
+            <p class="perfect-score-message">
+                Congratulations! You've achieved a perfect score of <strong>900/900 points</strong>!<br>
+                You are now officially a <strong>Vocabulary Master</strong> and have completely mastered all 20 words across all game types!
+            </p>
+            <p style="font-style: italic; color: #667eea;">
+                🌟 This badge will remain visible as a testament to your achievement! 🌟
+            </p>
         </div>
     </div>
 
@@ -716,6 +899,36 @@
             document.getElementById('overallScore').textContent = totalScore;
             document.getElementById('overallProgress').style.width = progressPercentage + '%';
             document.getElementById('overallProgressText').textContent = completedGames + '/4 Games Complete (' + overallPercentage + '% Score)';
+            
+            // Check for perfect score
+            checkPerfectScore(totalScore);
+        }
+
+        function checkPerfectScore(totalScore) {
+            var perfectBadge = document.getElementById('perfectBadge');
+            if (totalScore === totalMaxScore) {
+                // Show the perfect score badge
+                perfectBadge.classList.add('show');
+                
+                // Check if this is the first time achieving perfect score
+                if (!localStorage.getItem('vocabularyPerfectAchieved')) {
+                    localStorage.setItem('vocabularyPerfectAchieved', 'true');
+                    // Show modal after a short delay for dramatic effect
+                    setTimeout(function() {
+                        showPerfectScoreModal();
+                    }, 1000);
+                }
+            } else {
+                perfectBadge.classList.remove('show');
+            }
+        }
+
+        function showPerfectScoreModal() {
+            document.getElementById('perfectModal').classList.add('show');
+        }
+
+        function hidePerfectScoreModal() {
+            document.getElementById('perfectModal').classList.remove('show');
         }
 
         // Main game selection function
@@ -1396,6 +1609,12 @@
         window.onload = function() {
             updateOverallScore();
             selectGame(1);
+            
+            // Check if user has already achieved perfect score
+            var currentTotal = gameStates[1].score + gameStates[2].score + gameStates[3].score + gameStates[4].score;
+            if (currentTotal === totalMaxScore) {
+                document.getElementById('perfectBadge').classList.add('show');
+            }
         };
     </script>
 </body>
