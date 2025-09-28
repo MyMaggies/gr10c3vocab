@@ -961,7 +961,7 @@
         function initializeGame1() {
             if (gameStates[1].questions.length === 0) {
                 gameStates[1].questions = sentenceContexts.slice();
-                shuffleArray(gameStates[1].questions);
+                // Don't shuffle - keep original order
             }
             showQuestion1();
         }
@@ -1206,7 +1206,7 @@
         function initializeGame3() {
             if (gameStates[3].questions.length === 0) {
                 gameStates[3].questions = vocabulary.slice();
-                shuffleArray(gameStates[3].questions);
+                // Don't shuffle - keep original order
             }
             showQuestion3();
         }
@@ -1309,7 +1309,7 @@
         function initializeGame4() {
             if (gameStates[4].questions.length === 0) {
                 gameStates[4].questions = sentenceConstructions.slice();
-                shuffleArray(gameStates[4].questions);
+                // Don't shuffle - keep original order
             }
             showQuestion4();
         }
